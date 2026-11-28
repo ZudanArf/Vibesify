@@ -35,11 +35,18 @@ impl NavContext {
         }
     }
 
+    /// Returns whether `href` matches the current route on a path-segment boundary.
     pub fn is_active(&self, href: &str) -> bool {
+        let href = href.trim();
+        let current = self.current_path.trim();
         if href == "/" {
-            self.current_path == "/"
+            current == "/"
+        } else if href.is_empty() {
+            false
         } else {
-            self.current_path.starts_with(href)
+            current
+                .strip_prefix(href)
+                .is_some_and(|rest| rest.is_empty() || rest.starts_with('/'))
         }
     }
 
@@ -221,5 +228,30 @@ impl VibeClashResultPartial {
             .unwrap_or(0.0);
         let offset = 326.7 - (326.7 * pct / 100.0);
         format!("{offset:.2}")
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::NavContext;
+
+    #[test]
+    fn nav_is_active_respects_segment_boundaries_and_whitespace() {
+        let home = NavContext::from_user("/", None);
+        assert!(home.is_active("/"));
+        assert!(home.is_active(" / "));
+        assert!(!home.is_active("/explore"));
+
+        let playlist = NavContext::from_user("/playlist", None);
+        assert!(playlist.is_active("/playlist"));
+        assert!(playlist.is_active(" /playlist"));
+        assert!(!playlist.is_active("/"));
+
+        let playlists_other = NavContext::from_user("/playlists", None);
+        assert!(!playlists_other.is_active("/playlist"));
+
+        let sub = NavContext::from_user("/profile/zudan", None);
+        assert!(sub.is_active("/profile"));
+        assert!(!sub.is_active(""));
     }
 }

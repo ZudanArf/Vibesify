@@ -233,6 +233,23 @@ async fn health_and_ssr_pages_return_200() {
         range_resp.headers().get(header::CONTENT_TYPE).unwrap(),
         "video/webm"
     );
+
+    let explore_resp = app
+        .clone()
+        .oneshot(Request::builder().uri("/explore").body(Body::empty()).unwrap())
+        .await
+        .unwrap();
+    assert_eq!(explore_resp.status(), StatusCode::OK);
+    let explore_html = String::from_utf8(
+        to_bytes(explore_resp.into_body(), 1024 * 256).await.unwrap().to_vec(),
+    )
+    .unwrap();
+    assert!(explore_html.contains(
+        r#"<a href="/explore" data-nav-tab="/explore" class="nav-link nav-link--active">Explore</a>"#
+    ));
+    assert!(explore_html.contains(
+        r#"<a href="/" data-nav-tab="/" class="nav-link ">Feed</a>"#
+    ));
 }
 
 #[tokio::test]
