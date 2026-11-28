@@ -1,0 +1,21 @@
+[package]
+name = "vibesify-core"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+thiserror.workspace = true
+anyhow.workspace = true
+async-trait.workspace = true
+reqwest.workspace = true
+dashmap.workspace = true
+jsonwebtoken.workspace = true
+regex.workspace = true
+url.workspace = true
+base64.workspace = true
+tracing.workspace = true
+tokio.workspace = true
+futures.workspace = true

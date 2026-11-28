@@ -1,0 +1,54 @@
+{% if let Some(err) = error %}
+<div style="margin-top:1.25rem;padding:0.9rem 1rem;border-radius:var(--radius-md);border:1px solid rgba(239,68,68,0.3);background:rgba(239,68,68,0.08);color:#f87171;font-size:0.86rem;">
+  {{ err }}
+</div>
+{% else %}
+{% if let Some(pl) = playlist %}
+<div style="margin-top:1.5rem;border-top:1px solid var(--border);padding-top:1.5rem;animation:fade-in-up 0.25s ease;">
+  <div style="display:flex;gap:1rem;align-items:flex-start;margin-bottom:1.25rem;">
+    <div style="width:88px;height:88px;border-radius:12px;overflow:hidden;border:1px solid var(--border);background:var(--bg);display:grid;place-items:center;flex-shrink:0;color:var(--muted);">
+      {% if !pl.thumbnail.is_empty() %}
+      <img src="{{ pl.thumbnail }}" alt="{{ pl.name }}" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;display:block;" />
+      {% else %}
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>
+      {% endif %}
+    </div>
+    <div style="flex:1;min-width:0;">
+      <span class="mcard-platform platform-fg--{{ pl.platform.as_str() }}" style="margin-bottom:0.25rem;">
+        <svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor"><rect width="10" height="10" rx="2.5"/></svg>
+        <span>{{ pl.platform.label() }}</span>
+      </span>
+      <h3 style="margin:0 0 0.25rem;font-size:1.15rem;font-weight:700;">{{ pl.name }}</h3>
+      <p style="margin:0 0 0.45rem;font-size:0.84rem;color:var(--text-secondary);">{{ pl.description }}</p>
+      <span style="font-family:var(--font-mono);font-size:0.76rem;color:var(--muted);">{{ pl.track_count }} tracks parsed</span>
+    </div>
+  </div>
+
+  {% if !pl.tracks.is_empty() %}
+  <div style="max-height:240px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--radius-md);padding:0.5rem;margin-bottom:1.25rem;">
+    {% for track in pl.tracks %}
+    <div class="mcard-track">
+      <span class="mcard-track-num">{{ loop.index }}</span>
+      <div class="mcard-track-thumb-wrap">
+        {% if !track.thumbnail.is_empty() %}
+        <img src="{{ track.thumbnail }}" alt="{{ track.title }}" class="mcard-track-thumb" referrerpolicy="no-referrer" />
+        {% else %}
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>
+        {% endif %}
+      </div>
+      <div class="mcard-track-info">
+        <span class="mcard-track-title">{{ track.title }}</span>
+        <span class="mcard-track-artist">{{ track.artist }}</span>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <form hx-post="/htmx/share/publish" hx-target="#share-studio-body" hx-swap="innerHTML" hx-disabled-elt="find button[type='submit']" style="display:flex;gap:0.75rem;">
+    <textarea name="playlist_json" style="display:none">{{ self.playlist_json() }}</textarea>
+    <button type="submit" class="btn btn-accent" style="flex:1;">Publish to Vibesify Feed</button>
+  </form>
+</div>
+{% endif %}
+{% endif %}

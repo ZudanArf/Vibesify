@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}{% if let Some(p) = profile %}@{{ p.display_name }} — Vibesify{% else %}Profile Not Found — Vibesify{% endif %}{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top:1.75rem;">
+  <button type="button" class="btn-ghost" onclick="closeSubpageSheet()" style="margin-bottom:0.85rem;padding-left:0.35rem;">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+    <span>Back</span>
+  </button>
+  {% if let Some(p) = profile %}
+    <div class="profile-header-card">
+      <img src="{{ p.photo_url }}" alt="{{ p.display_name }}" class="profile-avatar-lg" referrerpolicy="no-referrer" />
+
+      <div style="flex:1;min-width:0;">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+          <div>
+            <h1 style="margin:0 0 0.25rem;font-size:1.6rem;font-weight:800;letter-spacing:-0.025em;">@{{ p.display_name }}</h1>
+            <p style="margin:0 0 0.9rem;color:var(--text-secondary);font-size:0.92rem;">
+              {% if let Some(b) = p.bio %}{{ b }}{% else %}No bio yet.{% endif %}
+            </p>
+
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+              {% if let Some(sp) = p.spotify_url %}
+              <a href="{{ sp }}" target="_blank" rel="noopener noreferrer" class="mcard-pill" style="border-color:rgba(29,185,84,0.35);color:var(--spotify);">
+                <svg width="8" height="8" viewBox="0 0 8 8" fill="currentColor"><rect width="8" height="8" rx="2"/></svg>
+                <span>Spotify</span>
+              </a>
+              {% endif %}
+              {% if let Some(yt) = p.youtube_url %}
+              <a href="{{ yt }}" target="_blank" rel="noopener noreferrer" class="mcard-pill" style="border-color:rgba(255,59,48,0.35);color:var(--youtube);">
+                <svg width="8" height="8" viewBox="0 0 8 8" fill="currentColor"><rect width="8" height="8" rx="2"/></svg>
+                <span>YouTube</span>
+              </a>
+              {% endif %}
+            </div>
+          </div>
+
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+            {% if is_own_profile %}
+              <a href="/profile/edit" class="btn btn-secondary btn-sm">Edit Profile</a>
+              <a href="/share" class="btn btn-accent btn-sm">Share Playlist</a>
+            {% else %}
+              {% if nav.current_user.is_some() %}
+                <button
+                  type="button"
+                  class="btn btn-sm {% if is_following %}btn-secondary is-following{% else %}btn-primary{% endif %}"
+                  hx-post="/htmx/users/{{ p.id }}/follow"
+                  hx-swap="outerHTML"
+                >
+                  {% if is_following %}Following{% else %}Follow{% endif %}
+                </button>
+              {% else %}
+                <button type="button" class="btn btn-primary btn-sm" onclick="openSignInModal()">Follow</button>
+              {% endif %}
+              <a href="/vibe-clash?target={{ p.display_name }}" class="btn btn-accent btn-sm">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                <span>Clash</span>
+              </a>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="profile-stats">
+          <button type="button" class="stat-trigger" hx-get="/htmx/users/{{ p.id }}/relations/followers" hx-target="#modal-root" hx-swap="innerHTML">
+            <strong id="profile-follower-count">{{ p.follower_count }}</strong> Followers
+          </button>
+          <button type="button" class="stat-trigger" hx-get="/htmx/users/{{ p.id }}/relations/following" hx-target="#modal-root" hx-swap="innerHTML">
+            <strong>{{ p.following_count }}</strong> Following
+          </button>
+          <span><strong style="color:var(--text);">{{ playlists.len() }}</strong> Playlists</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-header">
+      <h2 class="section-title">Shared Playlists</h2>
+    </div>
+
+    {% if playlists.is_empty() %}
+      <div class="surface-card" style="text-align:center;padding:2.5rem;">
+        <p style="margin:0 0 1rem;color:var(--text-secondary);">No playlists shared yet.</p>
+        {% if is_own_profile %}
+          <a href="/share" class="btn btn-primary btn-sm">Share a Playlist</a>
+        {% endif %}
+      </div>
+    {% else %}
+      <div class="feed-grid">
+        {% for card in playlists %}
+          {% include "partials/playlist_card.html" %}
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% else %}
+    <div class="surface-card" style="text-align:center;padding:3rem;max-width:480px;margin:3rem auto;">
+      <h2 style="margin:0 0 0.5rem;">Listener not found</h2>
+      <p style="margin:0 0 1.25rem;color:var(--text-secondary);">We couldn&apos;t find a Vibesify profile with that username.</p>
+      <a href="/explore" class="btn btn-primary btn-sm">Back to Explore</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+[package]
+name = "vibesify-server"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+vibesify-core = { path = "../vibesify-core" }
+vibesify-db = { path = "../vibesify-db" }
+tokio.workspace = true
+axum.workspace = true
+tower.workspace = true
+tower-http.workspace = true
+tower-cookies.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+uuid.workspace = true
+askama.workspace = true
+reqwest.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+dotenvy.workspace = true
+rust-embed.workspace = true
+mime_guess.workspace = true
+base64.workspace = true
+anyhow.workspace = true
+
+[dev-dependencies]
+tower = { workspace = true, features = ["util"] }

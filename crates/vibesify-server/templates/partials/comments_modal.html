@@ -1,0 +1,63 @@
+<div class="modal-backdrop" id="comments-backdrop" data-comment-sync-id="{{ feed_item_id }}" data-comment-sync-count="{{ comment_count }}" onclick="if(event.target===this) closeDynamicModal()">
+  <div class="modal-panel" style="max-width:520px;display:flex;flex-direction:column;gap:1rem;">
+    <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:0.75rem;">
+      <h3 style="margin:0;font-size:1.05rem;font-weight:700;">Comments ({{ comment_count }})</h3>
+      <button type="button" class="btn-icon" onclick="closeDynamicModal()" aria-label="Close">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+
+    <div style="max-height:360px;overflow-y:auto;display:flex;flex-direction:column;gap:0.9rem;">
+      {% if comments.is_empty() %}
+        <div style="text-align:center;padding:2rem 1rem;color:var(--muted);font-size:0.88rem;">
+          No comments yet. Start the thread.
+        </div>
+      {% else %}
+        {% for c in comments %}
+        <div style="display:flex;gap:0.7rem;align-items:flex-start;">
+          <img src="{{ c.user_avatar }}" alt="{{ c.user_name }}" referrerpolicy="no-referrer" style="width:32px;height:32px;border-radius:50%;object-fit:cover;flex-shrink:0;" />
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;">
+              <div style="display:flex;align-items:center;gap:0.45rem;">
+                <a href="/profile/{{ c.user_name }}" style="font-size:0.84rem;font-weight:700;">@{{ c.user_name }}</a>
+                <span style="font-size:0.72rem;color:var(--muted);">{{ c.relative_time() }}</span>
+              </div>
+              {% if let Some(u) = nav.current_user %}
+                {% if u.id == c.user_id || u.is_admin %}
+                <button
+                  type="button"
+                  class="btn-ghost"
+                  style="font-size:0.72rem;padding:0.15rem 0.45rem;color:#f87171;"
+                  hx-delete="/htmx/feed/{{ feed_item_id }}/comments/{{ c.id }}"
+                  hx-target="#modal-root"
+                  hx-swap="innerHTML"
+                >
+                  Delete
+                </button>
+                {% endif %}
+              {% endif %}
+            </div>
+            <p style="margin:0.2rem 0 0;font-size:0.86rem;color:var(--text-secondary);word-break:break-word;">{{ c.content }}</p>
+          </div>
+        </div>
+        {% endfor %}
+      {% endif %}
+    </div>
+
+    {% if nav.current_user.is_some() %}
+    <form
+      hx-post="/htmx/feed/{{ feed_item_id }}/comments"
+      hx-target="#modal-root"
+      hx-swap="innerHTML"
+      style="display:flex;gap:0.55rem;border-top:1px solid var(--border);padding-top:0.85rem;"
+    >
+      <input type="text" name="content" class="field-input" placeholder="Drop a thought..." required maxlength="1000" />
+      <button type="submit" class="btn btn-accent btn-sm">Post</button>
+    </form>
+    {% else %}
+    <div style="border-top:1px solid var(--border);padding-top:0.85rem;text-align:center;">
+      <button type="button" class="btn btn-secondary btn-sm" onclick="closeDynamicModal(); openSignInModal();">Sign in to leave a comment</button>
+    </div>
+    {% endif %}
+  </div>
+</div>

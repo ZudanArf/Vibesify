@@ -1,0 +1,14 @@
+<div style="text-align:center;padding:1.5rem 0;animation:pop-in 0.25s ease;">
+  <div style="width:58px;height:58px;margin:0 auto 1rem;border-radius:50%;background:rgba(29,185,84,0.14);border:1px solid rgba(29,185,84,0.4);color:var(--spotify);display:grid;place-items:center;">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+  </div>
+  <h2 style="margin:0 0 0.4rem;font-size:1.35rem;font-weight:800;">Playlist Published</h2>
+  <p style="margin:0 0 1.5rem;color:var(--text-secondary);font-size:0.9rem;">
+    <strong>{{ playlist_name }}</strong> is now live on the Vibesify discovery feed.
+  </p>
+  <div style="display:flex;gap:0.75rem;justify-content:center;flex-wrap:wrap;">
+    <a href="/explore" class="btn btn-primary">View in Explore</a>
+    <a href="/share" data-reload-subpage="true" class="btn btn-secondary">Share Another</a>
+    <button type="button" onclick="closeSubpageSheet()" class="btn btn-ghost">Close</button>
+  </div>
+</div>

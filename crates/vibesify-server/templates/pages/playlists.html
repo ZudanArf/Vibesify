@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}My Playlists — Vibesify{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-head" style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+    <div>
+      <h1 class="page-title">My Playlists</h1>
+      <p class="page-subtitle">Manage playlists you shared and collections you liked.</p>
+    </div>
+    <a href="/share" class="btn btn-accent btn-sm">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+      <span>Share Playlist</span>
+    </a>
+  </div>
+
+  {% if nav.current_user.is_none() %}
+    <div class="surface-card" style="text-align:center;padding:3rem 1.5rem;">
+      <h3 style="margin:0 0 0.5rem;">Sign in to view your playlists</h3>
+      <p style="margin:0 0 1.25rem;color:var(--text-secondary);font-size:0.9rem;">Keep track of your shared Spotify &amp; YouTube collections and likes.</p>
+      <button type="button" class="btn btn-primary" onclick="openSignInModal()">Sign In</button>
+    </div>
+  {% else %}
+    <div class="pill-group" style="margin-bottom:1.5rem;">
+      <a href="/playlist?tab=my" class="pill-btn {% if tab == "my" %}is-active{% endif %}">Shared ({{ my_playlists.len() }})</a>
+      <a href="/playlist?tab=liked" class="pill-btn {% if tab == "liked" %}is-active{% endif %}">Liked ({{ liked_playlists.len() }})</a>
+    </div>
+
+    {% if tab == "liked" %}
+      {% if liked_playlists.is_empty() %}
+        <div class="surface-card" style="text-align:center;padding:3rem 1.5rem;">
+          <h3 style="margin:0 0 0.35rem;">No liked playlists yet</h3>
+          <p style="margin:0 0 1.25rem;color:var(--text-secondary);">Explore the community feed and heart the playlists that resonate.</p>
+          <a href="/explore" class="btn btn-secondary btn-sm">Browse Explore</a>
+        </div>
+      {% else %}
+        <div class="feed-grid">
+          {% for card in liked_playlists %}
+            {% include "partials/playlist_card.html" %}
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% else %}
+      {% if my_playlists.is_empty() %}
+        <div class="surface-card" style="text-align:center;padding:3rem 1.5rem;">
+          <h3 style="margin:0 0 0.35rem;">You haven&apos;t shared any playlists yet</h3>
+          <p style="margin:0 0 1.25rem;color:var(--text-secondary);">Paste a Spotify or YouTube link to add your first playlist.</p>
+          <a href="/share" class="btn btn-primary btn-sm">Share First Playlist</a>
+        </div>
+      {% else %}
+        <div class="feed-grid">
+          {% for card in my_playlists %}
+            {% include "partials/playlist_card.html" %}
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

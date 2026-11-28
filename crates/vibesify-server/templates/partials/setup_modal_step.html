@@ -1,0 +1,36 @@
+<div class="auth-step-pane">
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:0.75rem;margin-bottom:0.9rem;">
+    <div>
+      <span style="display:inline-block;font-size:0.7rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted);margin-bottom:0.25rem;">Step 2 of 2</span>
+      <h2 style="margin:0 0 0.25rem;font-size:1.25rem;font-weight:800;">Complete Your Profile</h2>
+      <p style="margin:0;font-size:0.86rem;color:var(--text-secondary);">Confirm your public handle, photo, and music profile links.</p>
+    </div>
+    <button type="button" class="btn-icon" onclick="closeSignInModal()" aria-label="Close">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
+  </div>
+
+  <form hx-post="/htmx/auth/setup" hx-swap="none" style="display:grid;gap:0.85rem;">
+    <div>
+      <label style="display:block;font-size:0.74rem;font-weight:700;color:var(--muted);margin-bottom:0.3rem;">USERNAME *</label>
+      <input type="text" name="username" class="field-input" value="{{ username }}" required minlength="3" maxlength="24" />
+    </div>
+    <div>
+      <label style="display:block;font-size:0.74rem;font-weight:700;color:var(--muted);margin-bottom:0.3rem;">PROFILE PHOTO URL</label>
+      <input type="url" name="photo_url" class="field-input" placeholder="https://... (optional)" />
+    </div>
+    <div>
+      <label style="display:block;font-size:0.74rem;font-weight:700;color:var(--muted);margin-bottom:0.3rem;">BIO</label>
+      <textarea name="bio" class="field-textarea" rows="2" placeholder="What do you listen to?"></textarea>
+    </div>
+    <div>
+      <label style="display:block;font-size:0.74rem;font-weight:700;color:var(--muted);margin-bottom:0.3rem;">SPOTIFY PROFILE URL</label>
+      <input type="url" name="spotify_url" class="field-input" placeholder="https://open.spotify.com/user/..." />
+    </div>
+    <div>
+      <label style="display:block;font-size:0.74rem;font-weight:700;color:var(--muted);margin-bottom:0.3rem;">YOUTUBE URL</label>
+      <input type="url" name="youtube_url" class="field-input" placeholder="https://youtube.com/@..." />
+    </div>
+    <button type="submit" class="btn btn-accent" style="width:100%;">Save &amp; Continue</button>
+  </form>
+</div>

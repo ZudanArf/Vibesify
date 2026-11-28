@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Explore — Vibesify{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-head">
+    <h1 class="page-title">Explore Universe</h1>
+    <p class="page-subtitle">Search playlists, tracks, and listeners across Spotify &amp; YouTube.</p>
+  </div>
+
+  <!-- Search + Filter Controls -->
+  <form id="explore-controls" onsubmit="event.preventDefault(); saveSearchTerm(document.getElementById('explore-search-input').value);">
+    <div class="search-bar-row">
+      <div class="search-input-wrap">
+        <span style="color:var(--muted);display:inline-flex;">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </span>
+        <input
+          id="explore-search-input"
+          type="search"
+          name="q"
+          value="{{ q }}"
+          class="search-input"
+          placeholder="Search playlists, songs, artists, or @usernames..."
+          hx-get="/htmx/explore"
+          hx-trigger="input changed delay:260ms, search"
+          hx-target="#explore-results"
+          hx-include="#explore-controls"
+          hx-indicator="#explore-spinner"
+        />
+        <span id="explore-spinner" class="htmx-indicator" style="font-size:0.75rem;color:var(--muted);">Searching...</span>
+      </div>
+    </div>
+
+    <input type="hidden" id="filter-scope" name="scope" value="{{ scope }}" />
+    <input type="hidden" id="filter-platform" name="platform" value="{{ platform }}" />
+    <input type="hidden" id="filter-sort" name="sort" value="{{ sort }}" />
+
+    <div class="filter-panel">
+      <div class="pill-group">
+        <button type="button" class="pill-btn {% if platform == "all" %}is-active{% endif %}" onclick="setExploreFilter('platform','all',this)">All Platforms</button>
+        <button type="button" class="pill-btn {% if platform == "spotify" %}is-active{% endif %}" onclick="setExploreFilter('platform','spotify',this)">
+          <svg width="8" height="8" viewBox="0 0 8 8" fill="#1db954"><rect width="8" height="8" rx="2"/></svg>
+          <span>Spotify</span>
+        </button>
+        <button type="button" class="pill-btn {% if platform == "youtube" %}is-active{% endif %}" onclick="setExploreFilter('platform','youtube',this)">
+          <svg width="8" height="8" viewBox="0 0 8 8" fill="#ff3b30"><rect width="8" height="8" rx="2"/></svg>
+          <span>YouTube</span>
+        </button>
+      </div>
+
+      <div class="pill-group">
+        <button type="button" class="pill-btn {% if scope == "all" %}is-active{% endif %}" onclick="setExploreFilter('scope','all',this)">All</button>
+        <button type="button" class="pill-btn {% if scope == "playlist" %}is-active{% endif %}" onclick="setExploreFilter('scope','playlist',this)">Playlists</button>
+        <button type="button" class="pill-btn {% if scope == "track" %}is-active{% endif %}" onclick="setExploreFilter('scope','track',this)">Tracks</button>
+        <span style="width:1px;height:18px;background:var(--border);margin:0 0.2rem;"></span>
+        <button type="button" class="pill-btn {% if sort == "latest" %}is-active{% endif %}" onclick="setExploreFilter('sort','latest',this)">Latest</button>
+        <button type="button" class="pill-btn {% if sort == "trending" %}is-active{% endif %}" onclick="setExploreFilter('sort','trending',this)">Trending</button>
+        <button type="button" class="pill-btn {% if sort == "vibes" %}is-active{% endif %}" onclick="setExploreFilter('sort','vibes',this)">Top Vibes</button>
+      </div>
+    </div>
+  </form>
+
+  <div id="search-history-strip" class="history-strip"></div>
+
+  <div id="explore-results">
+    {% include "partials/explore_results.html" %}
+  </div>
+</div>
+
+<a href="/share" class="btn btn-accent fab-share">
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+  <span>Share Playlist</span>
+</a>
+{% endblock %}

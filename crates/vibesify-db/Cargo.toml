@@ -1,0 +1,11 @@
+[package]
+name = "vibesify-db"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+vibesify-core = { path = "../vibesify-core" }
+async-trait.workspace = true
+chrono.workspace = true
+tokio.workspace = true
+uuid.workspace = true

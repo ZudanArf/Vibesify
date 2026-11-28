@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Vibesify | Cross-Platform Music Social{% endblock %}</title>
+  <meta name="description"
+    content="Discover, share, and clash Spotify & YouTube playlists in one modern minimalist social space." />
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f4f4f5' stroke-width='2'%3E%3Cpath d='M9 18V5l12-2v13'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Ccircle cx='18' cy='16' r='3'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/styles/app.css?v={{ nav.asset_v() }}" />
+  <script src="/assets/vendor/htmx.min.js" defer></script>
+  <script src="/assets/js/app.js?v={{ nav.asset_v() }}" defer></script>
+</head>
+
+<body>
+  <!-- Subtle Ambient Video & Clean Radial Scrim -->
+  <video id="ambient-bg-video" src="/media/active" autoplay loop muted playsinline preload="auto" aria-hidden="true"
+    style="position:fixed;inset:0;width:100vw;height:100vh;object-fit:cover;z-index:-3;pointer-events:none;"></video>
+  <div class="ambient-scrim" aria-hidden="true" style="position:fixed;inset:0;z-index:-2;pointer-events:none;"></div>
+
+  <!-- Fixed Glass Navbar -->
+  <nav class="navbar" style="position:fixed;top:0;left:0;right:0;width:100%;z-index:50;">
+    <div class="navbar-inner">
+      <a href="/" class="navbar-brand" data-spa-nav="true">
+        <svg class="brand-glyph" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 18V5l12-2v13"></path>
+          <circle cx="6" cy="18" r="3"></circle>
+          <circle cx="18" cy="16" r="3"></circle>
+        </svg>
+        <span>Vibesify</span>
+      </a>
+
+      <div class="navbar-links" id="navbar-links">
+        <span id="nav-sliding-pill" class="nav-sliding-pill" aria-hidden="true"></span>
+        <a href="/" data-nav-tab="/" class="nav-link {% if nav.is_active("/") %}nav-link--active{% endif %}">Feed</a>
+        <a href="/explore" data-nav-tab="/explore" class="nav-link {% if nav.is_active("/explore") %}nav-link--active{% endif %}">Explore</a>
+        <a href="/playlist" data-nav-tab="/playlist" class="nav-link {% if nav.is_active("/playlist") %}nav-link--active{% endif %}">Playlists</a>
+        <a href="/vibebot" data-nav-tab="/vibebot" class="nav-link {% if nav.is_active("/vibebot") %}nav-link--active{% endif %}">VibeBot</a>
+        <a href="/vibe-clash" data-nav-tab="/vibe-clash" class="nav-link {% if nav.is_active("/vibe-clash") %}nav-link--active{% endif %}">Vibe Clash</a>
+      </div>
+
+      <div class="navbar-actions">
+        <button type="button" id="bg-visual-toggle" class="btn-icon" onclick="toggleBgVisual()"
+          aria-label="Toggle ambient background video" title="Toggle ambient background video">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect width="18" height="14" x="3" y="5" rx="2" />
+            <path d="m10 9 5 3-5 3Z" />
+          </svg>
+        </button>
+
+        <button type="button" class="btn-icon" onclick="toggleVibesifyTheme()" aria-label="Toggle theme"
+          title="Toggle theme">
+          <svg id="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2"></path>
+            <path d="M12 20v2"></path>
+            <path d="m4.93 4.93 1.41 1.41"></path>
+            <path d="m17.66 17.66 1.41 1.41"></path>
+            <path d="M2 12h2"></path>
+            <path d="M20 12h2"></path>
+            <path d="m6.34 17.66-1.41 1.41"></path>
+            <path d="m19.07 4.93-1.41 1.41"></path>
+          </svg>
+          <svg id="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+        </button>
+
+        {% if let Some(u) = nav.current_user %}
+        <a href="/profile/{{ u.display_name }}" class="nav-user-pill">
+          <img src="{{ u.photo_url }}" alt="{{ u.display_name }}" class="nav-avatar" referrerpolicy="no-referrer" />
+          <span class="nav-username-label">@{{ u.display_name }}</span>
+        </a>
+        <button type="button" class="btn-icon" hx-post="/htmx/auth/logout" hx-swap="none" aria-label="Log out"
+          title="Sign out">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+            <polyline points="16 17 21 12 16 7"></polyline>
+            <line x1="21" y1="12" x2="9" y2="12"></line>
+          </svg>
+        </button>
+        {% else %}
+        <button type="button" class="btn btn-primary btn-sm" onclick="openSignInModal()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          <span>Sign In</span>
+        </button>
+        {% endif %}
+
+        <button type="button" class="btn-icon mobile-toggle" onclick="toggleMobileNav()" aria-label="Menu">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" x2="20" y1="12" y2="12"></line>
+            <line x1="4" x2="20" y1="6" y2="6"></line>
+            <line x1="4" x2="20" y1="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobile-drawer" class="mobile-drawer">
+      <a href="/" data-nav-tab="/" class="nav-link {% if nav.is_active(" /") %}nav-link--active{% endif %}">Feed</a>
+      <a href="/explore" data-nav-tab="/explore" class="nav-link {% if nav.is_active(" /explore") %}nav-link--active{%
+        endif %}">Explore</a>
+      <a href="/playlist" data-nav-tab="/playlist" class="nav-link {% if nav.is_active(" /playlist")
+        %}nav-link--active{% endif %}">Playlists</a>
+      <a href="/share" data-nav-tab="/share" class="nav-link {% if nav.is_active(" /share") %}nav-link--active{% endif
+        %}">Share Playlist</a>
+      <a href="/vibebot" data-nav-tab="/vibebot" class="nav-link {% if nav.is_active(" /vibebot") %}nav-link--active{%
+        endif %}">VibeBot</a>
+      <a href="/vibe-clash" data-nav-tab="/vibe-clash" class="nav-link {% if nav.is_active(" /vibe-clash")
+        %}nav-link--active{% endif %}">Vibe Clash</a>
+    </div>
+  </nav>
+
+  <div id="ios-pager-viewport" class="ios-pager-viewport" data-active-tab="{{ nav.tab_index() }}"
+    style="position:fixed;inset:0;z-index:1;overflow:hidden;">
+    <div id="ios-pager-track" class="ios-pager-track">
+      <div class="pager-slot {% if nav.tab_index() == 0 %}is-active{% endif %}" data-slot-idx="0" data-slot-path="/"
+        data-loaded="{% if nav.tab_index() == 0 %}true{% else %}false{% endif %}"></div>
+      <div class="pager-slot {% if nav.tab_index() == 1 %}is-active{% endif %}" data-slot-idx="1"
+        data-slot-path="/explore" data-loaded="{% if nav.tab_index() == 1 %}true{% else %}false{% endif %}"></div>
+      <div class="pager-slot {% if nav.tab_index() == 2 %}is-active{% endif %}" data-slot-idx="2"
+        data-slot-path="/playlist" data-loaded="{% if nav.tab_index() == 2 %}true{% else %}false{% endif %}"></div>
+      <div class="pager-slot {% if nav.tab_index() == 3 %}is-active{% endif %}" data-slot-idx="3"
+        data-slot-path="/vibebot" data-loaded="{% if nav.tab_index() == 3 %}true{% else %}false{% endif %}"></div>
+      <div class="pager-slot {% if nav.tab_index() == 4 %}is-active{% endif %}" data-slot-idx="4"
+        data-slot-path="/vibe-clash" data-loaded="{% if nav.tab_index() == 4 %}true{% else %}false{% endif %}"></div>
+    </div>
+    <section id="ios-subpage-sheet" class="ios-subpage-sheet {% if nav.tab_index() < 0 %}is-open{% endif %}"
+      aria-hidden="{% if nav.tab_index() < 0 %}false{% else %}true{% endif %}"></section>
+    <main id="app-main" class="app-main" data-page-path="{{ nav.current_path }}">
+      {% block content %}{% endblock %}
+    </main>
+    <script>
+      (function () {
+        var vp = document.getElementById('ios-pager-viewport');
+        var m = document.getElementById('app-main');
+        if (!vp || !m) return;
+        var idx = parseInt(vp.getAttribute('data-active-tab'), 10);
+        if (idx >= 0) {
+          var slot = vp.querySelector('.pager-slot[data-slot-idx="' + idx + '"]');
+          if (slot) { slot.appendChild(m); slot.classList.add('is-active'); }
+        } else {
+          var sheet = document.getElementById('ios-subpage-sheet');
+          if (sheet) sheet.appendChild(m);
+        }
+      })();
+    </script>
+  </div>
+
+  <!-- Sign In / Create Account Modal -->
+  <div id="signin-modal" class="modal-backdrop" style="display:none"
+    onclick="if(event.target===this) closeSignInModal()">
+    <div class="modal-panel">
+      <div id="auth-modal-viewport" class="auth-modal-viewport">
+        <div class="auth-step-pane" id="auth-step-signin">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem;">
+            <h3 style="margin:0;font-size:1.15rem;font-weight:700;">Sign in to Vibesify</h3>
+            <button type="button" class="btn-icon" onclick="closeSignInModal()" aria-label="Close">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 6 6 18" />
+                <path d="m6 6 12 12" />
+              </svg>
+            </button>
+          </div>
+          <p style="margin:0 0 1.15rem;font-size:0.86rem;color:var(--text-secondary);">
+            Database starts fresh. Enter a username to sign in or create your profile.
+          </p>
+
+          <form hx-post="/htmx/auth/demo-login" hx-target="#auth-modal-viewport" hx-swap="innerHTML"
+            style="display:grid;gap:0.85rem;">
+            <input type="hidden" id="signin-redirect-to" name="redirect_to" value="{{ nav.current_path }}" />
+            <div>
+              <label
+                style="display:block;font-size:0.74rem;font-weight:700;color:var(--muted);margin-bottom:0.3rem;">USERNAME
+                *</label>
+              <input type="text" name="username" class="field-input" placeholder="Enter username" minlength="3"
+                maxlength="24" required />
+            </div>
+            <div>
+              <label
+                style="display:block;font-size:0.74rem;font-weight:700;color:var(--muted);margin-bottom:0.3rem;">PROFILE
+                PHOTO URL (OPTIONAL)</label>
+              <input type="url" name="photo_url" class="field-input"
+                placeholder="https://... (leave blank for auto avatar)" />
+            </div>
+            <button type="submit" class="btn btn-accent" style="width:100%;">Continue</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- First-time Onboarding SetupGate -->
+  {% if nav.needs_setup %}
+  <div id="setup-gate-modal" class="modal-backdrop">
+    <div class="modal-panel">
+      <h2 style="margin:0 0 0.35rem;font-size:1.25rem;font-weight:800;">Complete Your Profile</h2>
+      <p style="margin:0 0 1.25rem;font-size:0.86rem;color:var(--text-secondary);">Confirm your public handle, photo,
+        and music profile links.</p>
+      <form hx-post="/htmx/auth/setup" hx-swap="none" style="display:grid;gap:0.9rem;">
+        <div>
+          <label
+            style="display:block;font-size:0.74rem;font-weight:700;color:var(--muted);margin-bottom:0.3rem;">USERNAME
+            *</label>
+          <input type="text" name="username" class="field-input" value="{{ nav.display_name() }}" required minlength="3"
+            maxlength="24" />
+        </div>
+        <div>
+          <label
+            style="display:block;font-size:0.74rem;font-weight:700;color:var(--muted);margin-bottom:0.3rem;">PROFILE
+            PHOTO URL</label>
+          <input type="url" name="photo_url" class="field-input" placeholder="https://... (optional)" />
+        </div>
+        <div>
+          <label
+            style="display:block;font-size:0.74rem;font-weight:700;color:var(--muted);margin-bottom:0.3rem;">BIO</label>
+          <textarea name="bio" class="field-textarea" rows="2" placeholder="What do you listen to?"></textarea>
+        </div>
+        <div>
+          <label
+            style="display:block;font-size:0.74rem;font-weight:700;color:var(--muted);margin-bottom:0.3rem;">SPOTIFY
+            PROFILE URL</label>
+          <input type="url" name="spotify_url" class="field-input" placeholder="https://open.spotify.com/user/..." />
+        </div>
+        <div>
+          <label
+            style="display:block;font-size:0.74rem;font-weight:700;color:var(--muted);margin-bottom:0.3rem;">YOUTUBE
+            URL</label>
+          <input type="url" name="youtube_url" class="field-input" placeholder="https://youtube.com/@..." />
+        </div>
+        <button type="submit" class="btn btn-accent" style="width:100%;">Save &amp; Continue</button>
+      </form>
+    </div>
+  </div>
+  {% endif %}
+
+  <div id="modal-root"></div>
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+</body>
+
+</html>

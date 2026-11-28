@@ -1,0 +1,36 @@
+{% if tracks.is_empty() %}
+  <div class="mcard-empty">No track list cached yet. Open the playlist externally to listen.</div>
+{% else %}
+  {% for track in tracks %}
+  <div class="mcard-track">
+    <span class="mcard-track-num">{{ loop.index }}</span>
+    <div class="mcard-track-thumb-wrap">
+      {% if !track.thumbnail.is_empty() %}
+      <img
+        src="{{ track.thumbnail }}"
+        alt="{{ track.title }}"
+        class="mcard-track-thumb"
+        loading="lazy"
+        referrerpolicy="no-referrer"
+        onerror="this.style.display='none';this.nextElementSibling.style.display='grid';"
+      />
+      <span style="display:none;place-items:center;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg></span>
+      {% else %}
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>
+      {% endif %}
+    </div>
+    <div class="mcard-track-info">
+      <span class="mcard-track-title">{{ track.title }}</span>
+      <span class="mcard-track-artist">{{ track.artist }}</span>
+    </div>
+    {% if !track.formatted_duration().is_empty() %}
+    <span class="mcard-track-dur">{{ track.formatted_duration() }}</span>
+    {% endif %}
+    {% if !track.external_url.is_empty() %}
+    <a href="{{ track.external_url }}" target="_blank" rel="noopener noreferrer" class="mcard-track-ext platform-fg--{{ platform.as_str() }}" aria-label="Open track">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+    </a>
+    {% endif %}
+  </div>
+  {% endfor %}
+{% endif %}

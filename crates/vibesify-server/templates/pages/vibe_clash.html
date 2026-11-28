@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Vibe Clash — Vibesify{% endblock %}
+
+{% block content %}
+<div class="container-narrow" style="padding-top:2.5rem;">
+  <div class="surface-card">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:0.75rem;">
+      <div>
+        <h1 class="page-title" style="margin-bottom:0.25rem;display:inline-flex;align-items:center;gap:0.55rem;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-secondary);flex-shrink:0;" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <span>Vibe Clash</span>
+        </h1>
+        <p class="page-subtitle">Compare music taste between two listeners and generate a Blind Date Mixtape.</p>
+      </div>
+      <div class="lang-switch">
+        <button type="button" class="lang-btn" data-lang="ID" onclick="setAiLang('ID')">ID</button>
+        <button type="button" class="lang-btn is-active" data-lang="EN" onclick="setAiLang('EN')">EN</button>
+      </div>
+    </div>
+
+    <form
+      id="vibeclash-form"
+      data-signed-in="{% if nav.current_user.is_some() %}true{% else %}false{% endif %}"
+      hx-post="/htmx/vibe-clash/run"
+      hx-target="#clash-result-area"
+      hx-swap="innerHTML"
+      hx-indicator="#clash-loading"
+    >
+      <input type="hidden" id="clash-lang-input" class="ai-lang-input" name="lang" value="EN" />
+
+      <div class="clash-arena">
+        <div style="padding:0.9rem 1rem;border-radius:var(--radius-md);border:1px solid var(--border);background:var(--bg);font-weight:700;">
+          {% if let Some(u) = nav.current_user %}
+            @{{ u.display_name }}
+          {% else %}
+            <span style="color:var(--muted);">Sign in required</span>
+          {% endif %}
+        </div>
+
+        <div class="clash-vs-badge">VS</div>
+
+        <input
+          id="clash-target-input"
+          type="text"
+          name="target_username"
+          value="{{ initial_target }}"
+          class="field-input"
+          placeholder="Opponent username"
+          required
+        />
+      </div>
+
+      {% if !suggested_users.is_empty() %}
+      <div style="display:flex;align-items:center;flex-wrap:wrap;gap:0.45rem;margin-bottom:1.25rem;">
+        <span style="font-size:0.74rem;color:var(--muted);font-weight:600;">Listeners:</span>
+        {% for su in suggested_users %}
+        <button type="button" class="sample-btn" onclick="pickClashTarget('{{ su.display_name }}')">@{{ su.display_name }}</button>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {% if nav.current_user.is_some() %}
+        <button type="submit" class="btn btn-accent" style="width:100%;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <span>Run Vibe Clash</span>
+        </button>
+      {% else %}
+        <button type="button" class="btn btn-primary" style="width:100%;" onclick="openSignInModal()">Sign In to Clash</button>
+      {% endif %}
+    </form>
+
+    <div id="clash-loading" class="htmx-indicator" style="margin-top:1.25rem;justify-content:center;align-items:center;gap:0.55rem;width:100%;color:var(--text-secondary);font-size:0.88rem;">
+      <svg class="spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+      <span>Analyzing shared artists, genres, and crafting your mixtape...</span>
+    </div>
+  </div>
+
+  <div id="clash-result-area"></div>
+</div>
+{% endblock %}
